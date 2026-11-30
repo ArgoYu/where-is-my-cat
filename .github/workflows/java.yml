@@ -1,0 +1,19 @@
+name: Java checks
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: ./test.sh
+      - run: java -Djava.awt.headless=true -jar build/where-is-my-cat.jar --render build/preview.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: where-is-my-cat
+          path: |
+            build/where-is-my-cat.jar
+            build/preview.png
