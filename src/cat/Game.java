@@ -56,23 +56,16 @@ public final class Game extends JPanel {
         setBackground(CREAM); setLayout(new BorderLayout(24,16)); setBorder(new EmptyBorder(24,28,20,28));
         JPanel header=new JPanel(new BorderLayout()); header.setOpaque(false);
         JLabel title=new JLabel("Where Is My Cat?"); title.setFont(new Font("Serif",Font.BOLD,36)); title.setForeground(INK);
-        JLabel subtitle=new JLabel("A LITTLE ADVENTURE IN DATA STRUCTURES & ALGORITHMS");
-        subtitle.setFont(new Font("SansSerif",Font.PLAIN,11)); subtitle.setForeground(MUTED);
-        JPanel brand=new JPanel(new GridLayout(2,1)); brand.setOpaque(false); brand.add(title); brand.add(subtitle);
-        header.add(brand,BorderLayout.WEST);
-        JLabel badge=new JLabel("6 ROOMS   /   1 LITTLE CAT   /   3 ALGORITHMS"); badge.setForeground(GREEN);
-        badge.setFont(new Font("Monospaced",Font.BOLD,12)); header.add(badge,BorderLayout.EAST); add(header,BorderLayout.NORTH);
+        header.add(title,BorderLayout.WEST);add(header,BorderLayout.NORTH);
         JPanel center=new JPanel(new BorderLayout(0,12)); center.setOpaque(false);
         status.setFont(new Font("Serif",Font.ITALIC,19));status.setForeground(INK);
         JPanel narrative=new JPanel(new BorderLayout(0,6));narrative.setOpaque(false);narrative.add(status,BorderLayout.NORTH);
         progress.setFont(new Font("Monospaced",Font.PLAIN,11));progress.setForeground(MUTED);narrative.add(progress,BorderLayout.SOUTH);center.add(narrative,BorderLayout.NORTH);
         center.add(map,BorderLayout.CENTER);
-        JLabel legend=new JLabel("Floor 1    •    Carpet 2    •    Clutter 3    •    Wet floor 5    |    ? hiding spot    •    mint = visited");
-        legend.setForeground(MUTED); legend.setFont(new Font("SansSerif",Font.PLAIN,11)); center.add(legend,BorderLayout.SOUTH);
         add(center,BorderLayout.CENTER);
         JPanel side=new JPanel(new BorderLayout(0,12));side.setOpaque(false);side.setPreferredSize(new Dimension(380,730));
         JPanel controls=new JPanel();controls.setLayout(new BoxLayout(controls,BoxLayout.Y_AXIS));controls.setOpaque(false);
-        controls.add(label("01  YOUR SEARCH DIARY",GREEN,12));
+        controls.add(label("YOUR SEARCH DIARY",GREEN,12));
         scenario.setFont(new Font("SansSerif",Font.PLAIN,12));scenario.setMaximumSize(new Dimension(500,30));controls.add(scenario);
         scenarioHint.setForeground(MUTED);scenarioHint.setFont(new Font("SansSerif",Font.PLAIN,11));scenarioHint.setPreferredSize(new Dimension(375,54));scenarioHint.setMaximumSize(new Dimension(500,54));controls.add(scenarioHint);
         algorithm.setMaximumSize(new Dimension(500,30));algorithm.setFont(new Font("SansSerif",Font.BOLD,14));controls.add(algorithm);
@@ -85,9 +78,7 @@ public final class Game extends JPanel {
         navigate.setMaximumSize(new Dimension(500,32));controls.add(navigate);
         for(Component c:controls.getComponents())if(c instanceof JComponent jc)jc.setAlignmentX(LEFT_ALIGNMENT);
         side.add(controls,BorderLayout.NORTH);side.add(notebook,BorderLayout.CENTER);add(side,BorderLayout.EAST);
-        JLabel footer=new JLabel("A little cat. A big house. Three algorithms.");
-        footer.setForeground(MUTED); footer.setFont(new Font("Serif",Font.ITALIC,13));
-        JPanel bottom=new JPanel(new BorderLayout(12,0));bottom.setOpaque(false);bottom.add(footer,BorderLayout.WEST);
+        JPanel bottom=new JPanel(new BorderLayout(12,0));bottom.setOpaque(false);
         JPanel soundControls=new JPanel(new FlowLayout(FlowLayout.RIGHT,8,0));soundControls.setOpaque(false);
         audioStatus.setForeground(MUTED);audioStatus.setFont(new Font("SansSerif",Font.PLAIN,11));soundControls.add(audioStatus);
         for(JCheckBox toggle:new JCheckBox[]{musicToggle,effectsToggle}){
