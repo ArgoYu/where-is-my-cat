@@ -8,6 +8,8 @@ A dependency-free, offline Java Swing game: arrive home, explore a cozy house, a
 
 ![The house before the search](preview.png)
 
+![Animated orange cat: blinking, breathing, tail swishing, and grooming](cat-preview.gif)
+
 ## Run
 
 Install a **JDK 21 or newer** (not just a JRE).
@@ -59,6 +61,7 @@ Statistics include visited vertices, inspected hiding spots, final path moves, f
 - `src/cat/Search.java`: manually implemented BFS, DFS, Dijkstra; immutable replay events.
 - `src/cat/MinHeap.java`: generic stable binary heap with lazy distance updates.
 - `src/cat/Game.java`: Swing controls, timer animation, map layers, comparisons.
+- `src/cat/CatSprite.java`: full-body orange pixel cat with short ears, paws, a swishing tail, breathing, blinking, and occasional paw grooming. Animation begins after discovery and resets on replay.
 - `src/cat/RoomArt.java`: detailed pixel furniture, windows, curtains, wall art, and room decorations.
 - `test/cat/SearchTest.java`: independent Bellman-Ford oracle, all hiding spots, reachability, legal paths, weighted differences, heap ordering, repeatability, unreachable goals.
 - `test/cat/GameTest.java`: EDT integration for search controls, step, pause/resume, discovery, replay, navigation, scenario reset.

@@ -257,9 +257,7 @@ public final class Game extends JPanel {
             g.setColor(new Color(82,60,50));g.fillRect(x+9,y+1,16,6);g.fillRect(x+21,y+5,4,6);
         }
         private void drawCat(Graphics2D g,int x,int y){
-            g.setColor(new Color(248,183,96));g.fillRect(x+5,y+12,23,16);g.fillRect(x+5,y+4,6,10);g.fillRect(x+22,y+4,6,10);
-            g.setColor(new Color(83,67,54));g.fillRect(x+10,y+16,3,3);g.fillRect(x+21,y+16,3,3);
-            g.setColor(new Color(195,118,107));g.fillRect(x+16,y+22,3,3);
+            CatSprite.draw(g,x,y-1,hearts,.8);
         }
     }
     public static void main(String[] args) throws Exception {
