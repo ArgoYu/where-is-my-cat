@@ -34,12 +34,12 @@ The JAR requires Java 21+. No Maven, Gradle, downloads, database, APIs, or netwo
 1. A cat is randomly hidden at one of 12 reachable inspection spots. Its position stays secret.
 2. Select BFS and press **Start searching**. Pause/resume, change speed, or use **One step** to inspect one vertex.
 3. The owner walks along legal grid edges between search expansions. Mint cells represent expanded vertices; walking through a cell does not itself inspect it.
-4. When the cat is found, the final predecessor path and discovery hearts appear.
+4. When the cat is found, the final predecessor path appears and a cluster of pixel hearts rises, drifts, and fades above the reunited pair. A gently pulsing heart stays with the cat until replay.
 5. Select DFS or Dijkstra, or press **Replay same cat**, to repeat without changing the target. Completed results remain in the comparison table.
 6. After discovery, **Find cheapest route** demonstrates Dijkstra navigation from the entrance to the now-known cat.
 7. **Hide somewhere new** changes the cat position and clears comparisons.
 
-Six furnished rooms surround a central hallway. The graph uses four-way adjacency, impassable walls/furniture, and destination-entry costs: floor 1, carpet 2, clutter 3, wet floor 5. The entrance has zero initial cost. Question marks represent accessible inspection positions beside furniture, rather than blocked furniture cells.
+Six furnished rooms surround a central hallway: living room, bedroom, garage, kitchen, bathroom, and reading room. The garage has a car, roller shutter, workbench, and toolbox. The graph uses four-way adjacency, impassable walls/furniture, and destination-entry costs: floor 1, carpet 2, clutter 3, wet floor 5. The entrance has zero initial cost. Question marks represent accessible inspection positions beside furniture, rather than blocked furniture cells.
 
 ## Algorithms and data structures
 

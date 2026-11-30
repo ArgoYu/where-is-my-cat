@@ -43,7 +43,7 @@ public final class Game extends JPanel {
     }));
     private final MapView map=new MapView();
     private final javax.swing.Timer timer=new javax.swing.Timer(50,e->tick());
-    private final javax.swing.Timer pulse=new javax.swing.Timer(90,e->{if(found){ hearts++; map.repaint(); }});
+    private final javax.swing.Timer pulse=new javax.swing.Timer(33,e->{if(found){ hearts++; map.repaint(); }});
 
     public Game() {
         setBackground(CREAM); setLayout(new BorderLayout(24,16)); setBorder(new EmptyBorder(24,28,20,28));
@@ -167,7 +167,7 @@ public final class Game extends JPanel {
     }
     private String room(Cell c) {
         if(c.y()>=7 && c.y()<=11)return "hallway";
-        return (c.y()<7?new String[]{"living room","bedroom","study"}:new String[]{"kitchen","bathroom","reading room"})[Math.min(2,c.x()/8)];
+        return (c.y()<7?new String[]{"living room","bedroom","garage"}:new String[]{"kitchen","bathroom","reading room"})[Math.min(2,c.x()/8)];
     }
     private void updateStats() {
         int inspected=cursor==0?0:result.steps().get(cursor-1).inspected();
@@ -191,8 +191,9 @@ public final class Game extends JPanel {
             for(int y=0;y<House.HEIGHT;y++) for(int x=0;x<House.WIDTH;x++) {
                 Cell c=new Cell(x,y);int cost=house.cost(c);int px=ox+x*s,py=oy+y*s;
                 Color floor=switch(cost){case 1->new Color(222,192,151);case 2->new Color(218,164,146);case 3->new Color(197,191,157);case 5->new Color(168,201,203);default->new Color(109,91,78);};
+                if(cost==1 && x>16 && y>0 && y<7)floor=new Color(194,195,181);
                 g.setColor(floor);g.fillRect(px,py,s,s);g.setColor(new Color(0,0,0,14));g.drawRect(px,py,s,s);
-                if(cost==1){g.drawLine(px+3,py+17,px+29,py+17);}
+                if(cost==1 && !(x>16 && y>0 && y<7)){g.drawLine(px+3,py+17,px+29,py+17);}
                 if(cost==3){g.setColor(new Color(130,126,103));g.fillRect(px+8,py+12,7,5);g.fillRect(px+21,py+22,5,4);}
                 if(cost==5){g.setColor(new Color(221,236,232));g.drawLine(px+9,py+21,px+20,py+21);}
                 if(visited.contains(c)){g.setColor(new Color(137,185,143,135));g.fillRect(px+2,py+2,28,28);g.setColor(GREEN);g.fillOval(px+14,py+14,4,4);}
@@ -200,28 +201,73 @@ public final class Game extends JPanel {
             if(found) {g.setStroke(new BasicStroke(4));g.setColor(new Color(248,224,140));
                 List<Cell> route=!navigationPath.isEmpty()?navigationPath:result.path();
                 for(int i=1;i<route.size();i++)g.drawLine(ox+route.get(i-1).x()*s+16,oy+route.get(i-1).y()*s+16,ox+route.get(i).x()*s+16,oy+route.get(i).y()*s+16);g.setStroke(new BasicStroke(1));}
+            // Roller shutter on the garage's exterior wall.
+            g.setColor(new Color(154,161,151));g.fillRect(ox+18*s,oy+4,5*s,22);
+            g.setColor(new Color(101,112,106));
+            for(int row=0;row<4;row++)g.drawLine(ox+18*s,oy+7+row*5,ox+23*s-1,oy+7+row*5);
             for(House.Furniture f:house.furniture)drawFurniture(g,f,ox,oy,s);
             for(Cell c:house.hidingPlaces){int px=ox+c.x()*s,py=oy+c.y()*s;
                 g.setColor(visited.contains(c)?new Color(96,135,100):new Color(248,237,208));g.fillRoundRect(px+8,py+7,17,19,4,4);
                 g.setColor(INK);g.setFont(new Font("Monospaced",Font.BOLD,14));g.drawString(visited.contains(c)?"·":"?",px+12,py+22);}
-            String[] names={"LIVING ROOM","BEDROOM","STUDY","KITCHEN","BATHROOM","READING ROOM"};
+            String[] names={"LIVING ROOM","BEDROOM","GARAGE","KITCHEN","BATHROOM","READING ROOM"};
             for(int i=0;i<6;i++){int px=ox+(i%3)*8*s+35,py=oy+(i<3?1:17)*s+20;
                 g.setColor(new Color(247,239,218,225));g.fillRoundRect(px-8,py-15,190,23,7,7);g.setColor(INK);
                 g.setFont(new Font("Monospaced",Font.BOLD,12));g.drawString(names[i],px,py);}
             g.setFont(new Font("Monospaced",Font.PLAIN,11));g.setColor(INK);g.drawString("ENTRANCE",ox+10*s,oy+10*s+20);
-            if(found){drawCat(g,ox+cat.x()*s+10,oy+cat.y()*s);g.setColor(new Color(192,100,105));
-                g.setFont(new Font("Serif",Font.BOLD,20));g.drawString("♥",ox+cat.x()*s+10,oy+cat.y()*s-6-(hearts%10));}
-            drawOwner(g,ox+owner.x()*s+(found && owner.equals(cat)?-10:0),oy+owner.y()*s);g.dispose();
+            if(found)drawCat(g,ox+cat.x()*s+10,oy+cat.y()*s);
+            drawOwner(g,ox+owner.x()*s+(found && owner.equals(cat)?-10:0),oy+owner.y()*s);
+            if(found)drawReunionHearts(g,ox+cat.x()*s+16,oy+cat.y()*s);
+            g.dispose();
         }
         private void drawFurniture(Graphics2D g,House.Furniture f,int ox,int oy,int s) {
             int x=ox+f.x()*s,y=oy+f.y()*s,w=f.w()*s,h=f.h()*s;
             g.setColor(new Color(73,58,44,60));g.fillRect(x+4,y+6,w,h);
-            Color fill=switch(f.kind()){case "SOFA","CHAIR"->new Color(133,158,120);case "BED"->new Color(184,153,171);case "TUB","SINK"->new Color(234,238,219);case "BOX"->new Color(187,137,84);default->new Color(165,116,79);};
+            Color fill=switch(f.kind()){case "SOFA","CHAIR"->new Color(133,158,120);case "BED"->new Color(184,153,171);case "TUB","SINK"->new Color(234,238,219);case "BOX"->new Color(187,137,84);case "CAR"->new Color(128,162,173);case "TOOLBOX"->new Color(184,100,82);default->new Color(165,116,79);};
             g.setColor(fill);g.fillRect(x+2,y+2,w-4,h-4);g.setColor(new Color(94,73,58));g.drawRect(x+2,y+2,w-4,h-4);
+            if(f.kind().equals("CAR")){
+                g.setColor(new Color(64,67,65));g.fillRect(x+7,y-2,18,7);g.fillRect(x+w-25,y-2,18,7);
+                g.fillRect(x+7,y+h-5,18,7);g.fillRect(x+w-25,y+h-5,18,7);
+                g.setColor(new Color(173,201,204));g.fillRect(x+29,y+7,37,h-14);
+                g.setColor(new Color(70,101,113));g.fillRect(x+23,y+10,10,h-20);g.fillRect(x+66,y+10,10,h-20);
+                g.setColor(new Color(246,227,169));g.fillRect(x+w-10,y+10,6,10);g.fillRect(x+w-10,y+h-20,6,10);
+                g.setColor(new Color(180,96,81));g.fillRect(x+4,y+12,4,8);g.fillRect(x+4,y+h-20,4,8);
+            }
+            if(f.kind().equals("WORKBENCH")){
+                g.setColor(new Color(216,181,131));g.fillRect(x+5,y+5,w-10,7);
+                g.setColor(new Color(102,111,108));g.fillRect(x+17,y+17,25,4);g.fillRect(x+19,y+14,4,10);
+                g.setColor(new Color(178,89,68));g.fillRect(x+62,y+14,5,13);
+                g.setColor(new Color(193,200,186));g.fillRect(x+57,y+13,15,5);
+            }
+            if(f.kind().equals("TOOLBOX")){
+                g.setColor(new Color(87,72,61));g.drawRect(x+11,y-3,10,6);
+                g.setColor(new Color(230,201,160));g.fillRect(x+5,y+11,w-10,3);g.fillRect(x+5,y+21,w-10,3);
+            }
             if(f.kind().equals("BED")){g.setColor(new Color(248,236,207));g.fillRect(x+9,y+9,w-18,19);g.setColor(new Color(203,175,191));g.fillRect(x+9,y+36,w-18,h-44);}
             if(f.kind().equals("SOFA")){g.setColor(new Color(168,185,142));for(int i=0;i<3;i++)g.fillRect(x+9+i*28,y+12,22,h-24);}
             if(f.kind().equals("BOX")){g.drawLine(x+3,y+3,x+w-3,y+h-3);g.drawLine(x+w-3,y+3,x+3,y+h-3);}
             if(f.kind().equals("TUB")){g.setColor(new Color(164,202,204));g.fillRoundRect(x+10,y+10,w-20,h-20,12,12);}
+        }
+        private void drawReunionHearts(Graphics2D g,int x,int y){
+            // Pixel particles rise, drift and fade; steady pulse stays above the reunited pair.
+            Graphics2D heartsGraphics=(Graphics2D)g.create();
+            for(int i=0;i<7;i++){
+                int age=(hearts+i*10)%70;
+                float opacity=(float)(Math.min(1,age/5.0)*(1-age/70.0));
+                heartsGraphics.setComposite(AlphaComposite.SrcOver.derive(opacity));
+                int dx=(i-3)*11+(int)(Math.sin(age*.10+i)*6);
+                pixelHeart(heartsGraphics,x+dx-7,y-10-(int)(age*.85),i%3==0?3:2,
+                    i%2==0?new Color(208,105,119):new Color(234,154,157));
+            }
+            heartsGraphics.setComposite(AlphaComposite.SrcOver);
+            pixelHeart(heartsGraphics,x-7,y-21-(int)(Math.sin(hearts*.12)*3),2,new Color(193,79,101));
+            heartsGraphics.dispose();
+        }
+        private void pixelHeart(Graphics2D g,int x,int y,int pixel,Color color){
+            String[] shape={"0110110","1111111","1111111","0111110","0011100","0001000"};
+            g.setColor(color);
+            for(int row=0;row<shape.length;row++)for(int col=0;col<shape[row].length();col++)
+                if(shape[row].charAt(col)=='1')g.fillRect(x+col*pixel,y+row*pixel,pixel,pixel);
+            g.setColor(new Color(255,224,214));g.fillRect(x+pixel,y+pixel,pixel,pixel);
         }
         private void drawOwner(Graphics2D g,int x,int y){
             g.setColor(new Color(0,0,0,45));g.fillOval(x+7,y+25,20,6);
@@ -240,7 +286,7 @@ public final class Game extends JPanel {
         if(args.length>0 && args[0].equals("--render")) {
             SwingUtilities.invokeAndWait(()->{try{
                 Game game=new Game();game.setSize(1260,850);layoutTree(game);
-                if(args.length>2 && args[2].equals("found")){game.prepare();while(!game.found)game.advance();}
+                if(args.length>2 && args[2].equals("found")){game.prepare();while(!game.found)game.advance();game.hearts=24;}
                 BufferedImage image=new BufferedImage(1260,850,BufferedImage.TYPE_INT_RGB);
                 Graphics2D g=image.createGraphics();game.paint(g);g.dispose();ImageIO.write(image,"png",new File(args[1]));
                 game.disposeGame();

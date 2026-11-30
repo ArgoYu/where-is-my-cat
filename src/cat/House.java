@@ -14,7 +14,8 @@ public final class House {
     public final List<Furniture> furniture = List.of(
         new Furniture(2,2,3,2,"SOFA"), new Furniture(6,5,1,1,"BOX"),
         new Furniture(10,2,3,3,"BED"), new Furniture(14,5,1,2,"CLOSET"),
-        new Furniture(19,2,3,1,"DESK"), new Furniture(22,5,1,1,"BOOKS"),
+        new Furniture(19,2,3,1,"WORKBENCH"), new Furniture(22,5,1,1,"TOOLBOX"),
+        new Furniture(18,4,3,2,"CAR"),
         new Furniture(1,12,3,1,"COUNTER"), new Furniture(5,15,2,2,"TABLE"),
         new Furniture(9,12,3,2,"TUB"), new Furniture(14,16,1,1,"SINK"),
         new Furniture(18,12,2,2,"CHAIR"), new Furniture(22,16,1,1,"BOX"));
