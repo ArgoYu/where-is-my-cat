@@ -74,4 +74,23 @@ GitHub Actions builds with Java 21, executes both suites, renders the UI headles
 
 ## Current scope
 
-This first playable version includes hand-drawn furniture, an animated owner, discovery hearts, live frontier snapshots, same-scenario comparison, and known-target navigation. Sound/music, a map editor, and packaged native installers remain optional future work. The UI is in English for classroom demonstrations.
+This first playable version includes hand-drawn furniture, an animated owner, discovery hearts, live frontier snapshots, same-scenario comparison, and known-target navigation. A map editor and packaged native installers remain optional future work. The UI is in English for classroom demonstrations.
+
+## Sound: Little Paws
+
+The original **Little Paws** soundtrack is AI-composed in code and synthesized locally: an eight-bar 104 BPM chip tune with pulse-wave melody and arpeggios, triangle bass, and soft noise percussion. The music signal is quantized to 8-bit levels, then mixed into a 16-bit PCM output stream. No third-party recordings, cloud music service, runtime downloads, or audio libraries are used.
+
+Each inspected vertex plays a short, gently varying note, including in step mode. Discovery plays a rising four-note jingle, a synthesized “meow,” and a breathing purr loop. Cat vocals are stylized synthesis, not recordings of a real cat. Music automatically becomes quieter after discovery. Replaying, changing algorithm, or hiding a new cat stops the discovery sounds. The footer provides separate **Music** and **SFX** toggles plus a master volume slider, initially at 50%.
+
+A daemon mixer handles synthesis and Java Sound output away from the Swing event thread. Headless rendering and automated tests do not open audio hardware. If the audio device cannot be opened, the footer reports **Audio unavailable** and the game remains playable. Close the game window to release the audio device.
+
+Export the soundtrack, effects, and listening preview as WAV files for listening or editing:
+
+```sh
+./build.sh
+java -cp build/classes cat.Soundtrack build/audio
+```
+
+`SoundtrackTest` verifies waveform bounds, audible signal, 8-bit quantization, soft loop boundaries, deterministic synthesis and WAV metadata. UI integration tests cover sound triggers, separate toggles, volume, and cancellation on replay. Automated waveform tests verify the signals, not subjective sound quality or the user's speaker volume.
+
+AI assistance: OpenAI Codex assisted with project design, implementation, tests, pixel art, and original procedural music/sound synthesis. The student should review and understand the implementation and disclose AI assistance in submitted course materials as required by the CPS350 syllabus.

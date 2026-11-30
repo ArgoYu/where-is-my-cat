@@ -34,6 +34,13 @@ public final class Game extends JPanel {
         stats=new JLabel(), theory=new JLabel();
     private final JTextArea frontier=new JTextArea(), history=new JTextArea();
     private final JSlider speed=new JSlider(1,10,7);
+    private final JLabel audioStatus=new JLabel("Little Paws · 8-bit");
+    private final JCheckBox musicToggle=new JCheckBox("Music",true), effectsToggle=new JCheckBox("SFX",true);
+    private final JSlider volume=new JSlider(0,100,50);
+    private final AudioEngine audio=new AudioEngine(message->SwingUtilities.invokeLater(()->{
+        audioStatus.setText(message.startsWith("Audio unavailable")?"Audio unavailable":"Little Paws · 8-bit");
+        audioStatus.setToolTipText(message);
+    }));
     private final MapView map=new MapView();
     private final javax.swing.Timer timer=new javax.swing.Timer(50,e->tick());
     private final javax.swing.Timer pulse=new javax.swing.Timer(90,e->{if(found){ hearts++; map.repaint(); }});
@@ -73,8 +80,21 @@ public final class Game extends JPanel {
         JScrollPane runs=area(history);runs.setPreferredSize(new Dimension(280,100));side.add(runs);
         for(Component c:side.getComponents()) if(c instanceof JComponent jc) jc.setAlignmentX(LEFT_ALIGNMENT);
         add(side,BorderLayout.EAST);
-        JLabel footer=new JLabel("A little cat. A big house. Three algorithms.                         HOME / SEARCH DIARY");
-        footer.setForeground(MUTED); footer.setFont(new Font("Serif",Font.ITALIC,13));add(footer,BorderLayout.SOUTH);
+        JLabel footer=new JLabel("A little cat. A big house. Three algorithms.");
+        footer.setForeground(MUTED); footer.setFont(new Font("Serif",Font.ITALIC,13));
+        JPanel bottom=new JPanel(new BorderLayout(12,0));bottom.setOpaque(false);bottom.add(footer,BorderLayout.WEST);
+        JPanel soundControls=new JPanel(new FlowLayout(FlowLayout.RIGHT,8,0));soundControls.setOpaque(false);
+        audioStatus.setForeground(MUTED);audioStatus.setFont(new Font("SansSerif",Font.PLAIN,11));soundControls.add(audioStatus);
+        for(JCheckBox toggle:new JCheckBox[]{musicToggle,effectsToggle}){
+            toggle.setOpaque(false);toggle.setForeground(INK);toggle.setFont(new Font("SansSerif",Font.PLAIN,12));soundControls.add(toggle);
+        }
+        volume.setOpaque(false);volume.setPreferredSize(new Dimension(100,22));
+        volume.setToolTipText("Master volume");volume.getAccessibleContext().setAccessibleName("Master volume");soundControls.add(volume);
+        musicToggle.setToolTipText("Loop the original 8-bit soundtrack");effectsToggle.setToolTipText("Search notes, discovery melody, meow and purring");
+        bottom.add(soundControls,BorderLayout.EAST);add(bottom,BorderLayout.SOUTH);
+        musicToggle.addActionListener(e->audio.setMusic(musicToggle.isSelected()));
+        effectsToggle.addActionListener(e->audio.setEffects(effectsToggle.isSelected()));
+        volume.addChangeListener(e->audio.setVolume(volume.getValue()/100f));
         play.addActionListener(e->{ if(found || navigating) return;
             if(timer.isRunning()) {timer.stop();play.setText("Resume search");}
             else {prepare();timer.start();play.setText("Pause search");} });
@@ -90,6 +110,10 @@ public final class Game extends JPanel {
             timer.start();navigate.setEnabled(false);map.repaint();});
         reset(true); pulse.start();
     }
+    @Override public void addNotify(){
+        super.addNotify();if(!GraphicsEnvironment.isHeadless())audio.start();
+    }
+    public void disposeGame(){timer.stop();pulse.stop();audio.close();}
     private static JLabel label(String text,Color color,int size) {
         JLabel l=new JLabel(text);l.setForeground(color);l.setFont(new Font("SansSerif",Font.BOLD,size));
         l.setBorder(new EmptyBorder(6,0,6,0));l.setMaximumSize(new Dimension(400,32)); return l;
@@ -107,7 +131,7 @@ public final class Game extends JPanel {
     private Algorithm selected() { return (Algorithm)algorithm.getSelectedItem(); }
     private void prepare() { if(result==null) result=Search.run(house,house.entrance,cat,selected()); }
     private void reset(boolean newCat) {
-        timer.stop(); movement.clear(); navigating=false;navigationPath=List.of();
+        timer.stop(); audio.reset(); movement.clear(); navigating=false;navigationPath=List.of();
         if(newCat) { Cell previous=cat; do{cat=house.hidingPlaces.get(random.nextInt(house.hidingPlaces.size()));}while(cat.equals(previous));comparisons.clear(); }
         found=false;cursor=0;hearts=0;visited.clear();owner=house.entrance;result=null;
         play.setText("Start searching");play.setEnabled(true);step.setEnabled(true);navigate.setEnabled(false);
@@ -132,11 +156,11 @@ public final class Game extends JPanel {
             while(!timer.isRunning() && !movement.isEmpty())owner=movement.removeFirst();
             if(timer.isRunning())return;
         }
-        owner=next.cell();visited.add(owner);cursor++;
+        owner=next.cell();visited.add(owner);cursor++;audio.searched(cursor);
         String type=selected()==Algorithm.BFS?"QUEUE · front first":selected()==Algorithm.DFS?"STACK · top first":"HEAP ARRAY · (x,y) : cost";
         frontier.setText(type+"\n"+String.join("  ",next.frontier()));frontier.setCaretPosition(0);
         if(owner.equals(cat)) {
-            found=true;timer.stop();play.setText("Cat found!");play.setEnabled(false);step.setEnabled(false);navigate.setEnabled(true);
+            found=true;audio.found();timer.stop();play.setText("Cat found!");play.setEnabled(false);step.setEnabled(false);navigate.setEnabled(true);
             comparisons.put(selected(),result);updateHistory();status.setText("There you are! A tiny meow, a very happy home.");
         } else status.setText("Searching the "+room(owner)+"…  "+next.inspected()+" hiding spots checked.");
         updateStats();map.repaint();
@@ -219,11 +243,12 @@ public final class Game extends JPanel {
                 if(args.length>2 && args[2].equals("found")){game.prepare();while(!game.found)game.advance();}
                 BufferedImage image=new BufferedImage(1260,850,BufferedImage.TYPE_INT_RGB);
                 Graphics2D g=image.createGraphics();game.paint(g);g.dispose();ImageIO.write(image,"png",new File(args[1]));
-                game.timer.stop();game.pulse.stop();
+                game.disposeGame();
             }catch(Exception e){throw new RuntimeException(e);}});return;
         }
         SwingUtilities.invokeLater(()->{JFrame frame=new JFrame("Where Is My Cat? · A Little Adventure");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);frame.setContentPane(new Game());frame.setSize(1260,850);
+            Game game=new Game();frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);frame.setContentPane(game);frame.setSize(1260,850);
+            frame.addWindowListener(new WindowAdapter(){@Override public void windowClosing(WindowEvent e){game.disposeGame();}});
             frame.setMinimumSize(new Dimension(1080,780));frame.setLocationRelativeTo(null);frame.setVisible(true);});
     }
     private static void layoutTree(Container c){c.doLayout();for(Component child:c.getComponents())if(child instanceof Container nested)layoutTree(nested);}
