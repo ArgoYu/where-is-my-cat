@@ -185,9 +185,9 @@ public final class Game extends JPanel {
                 g.setColor(new Color(247,239,218,225));g.fillRoundRect(px-8,py-15,190,23,7,7);g.setColor(INK);
                 g.setFont(new Font("Monospaced",Font.BOLD,12));g.drawString(names[i],px,py);}
             g.setFont(new Font("Monospaced",Font.PLAIN,11));g.setColor(INK);g.drawString("ENTRANCE",ox+10*s,oy+10*s+20);
-            if(found){drawCat(g,ox+cat.x()*s,oy+cat.y()*s);g.setColor(new Color(192,100,105));
+            if(found){drawCat(g,ox+cat.x()*s+10,oy+cat.y()*s);g.setColor(new Color(192,100,105));
                 g.setFont(new Font("Serif",Font.BOLD,20));g.drawString("♥",ox+cat.x()*s+10,oy+cat.y()*s-6-(hearts%10));}
-            drawOwner(g,ox+owner.x()*s,oy+owner.y()*s);g.dispose();
+            drawOwner(g,ox+owner.x()*s+(found && owner.equals(cat)?-10:0),oy+owner.y()*s);g.dispose();
         }
         private void drawFurniture(Graphics2D g,House.Furniture f,int ox,int oy,int s) {
             int x=ox+f.x()*s,y=oy+f.y()*s,w=f.w()*s,h=f.h()*s;
