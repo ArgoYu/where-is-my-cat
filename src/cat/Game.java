@@ -37,7 +37,7 @@ public final class Game extends JPanel {
         reset=button("Replay same cat",false), hide=button("Hide somewhere new",false),
         navigate=button("Find cheapest route",false);
     private final JLabel status=new JLabel("A quiet house. One missing friend."),
-        stats=new JLabel(), theory=new JLabel(), progress=new JLabel();
+        stats=new JLabel(), theory=new JLabel();
     private final JTextArea frontier=new JTextArea(), history=new JTextArea();
     private final LearningPanel notebook=new LearningPanel(frontier,stats,history);
     private final JSlider speed=new JSlider(1,10,7);
@@ -59,8 +59,7 @@ public final class Game extends JPanel {
         header.add(title,BorderLayout.WEST);add(header,BorderLayout.NORTH);
         JPanel center=new JPanel(new BorderLayout(0,12)); center.setOpaque(false);
         status.setFont(new Font("Serif",Font.ITALIC,19));status.setForeground(INK);
-        JPanel narrative=new JPanel(new BorderLayout(0,6));narrative.setOpaque(false);narrative.add(status,BorderLayout.NORTH);
-        progress.setFont(new Font("Monospaced",Font.PLAIN,11));progress.setForeground(MUTED);narrative.add(progress,BorderLayout.SOUTH);center.add(narrative,BorderLayout.NORTH);
+        center.add(status,BorderLayout.NORTH);
         center.add(map,BorderLayout.CENTER);
         add(center,BorderLayout.CENTER);
         JPanel side=new JPanel(new BorderLayout(0,12));side.setOpaque(false);side.setPreferredSize(new Dimension(380,730));
@@ -192,7 +191,6 @@ public final class Game extends JPanel {
         return (c.y()<7?new String[]{"living room","bedroom","garage"}:new String[]{"kitchen","bathroom","reading room"})[Math.min(2,c.x()/8)];
     }
     private void updateStats(){
-        progress.setText("EXPANDED "+visited.size()+"   |   CHECKED "+inspectedCount+"/12   |   OWNER WALK "+walkedEdges+" edges · cost "+walkedCost);
         stats.setFont(new Font("Monospaced",Font.PLAIN,12));stats.setForeground(INK);
         stats.setText("<html><pre>Expanded vertices   "+visited.size()+"<br>Hiding spots        "+inspectedCount+" / "+house.hidingPlaces.size()
             +"<br>Owner walk / cost   "+walkedEdges+" / "+walkedCost

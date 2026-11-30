@@ -71,7 +71,7 @@ Enable **Explain each action** and press **Next action** to advance a single rea
 
 `HashMap` stores distances and predecessors. `HashSet` prevents repeated expansion. BFS/DFS mark vertices on insertion; Dijkstra settles on minimum-priority removal, relaxes distances, and discards stale heap entries. Ties are deterministic. Search mode never uses the hidden target to guide exploration: it only checks equality at inspection. The heap panel shows the actual heap array, **not a sorted list**; stale entries can remain until removed.
 
-The always-visible progress line shows expanded vertices, inspected hiding spots, owner walking edges and accumulated entry cost. **Results** separates those animation travel metrics from the final entrance-to-cat predecessor path moves and cost. Navigation after discovery does not change the original search walking counters.
+The **Results** tab shows expanded vertices, inspected hiding spots, owner walking edges and accumulated entry cost, separately from the final entrance-to-cat predecessor path moves and cost. Navigation after discovery does not change the original search walking counters.
 
 **Pure compute** uses `System.nanoTime()` around the same search without frontier snapshots, event descriptions or animation records (`Search.solve`). **Trace build** separately measures the replay-producing search (`Search.run`). Neither includes Swing timers, drawing or owner walking. These are single-run JVM teaching measurements, not warmed-up microbenchmarks. The comparison table shows completed runs' trace-build milliseconds. Retained per-operation frontier snapshots use additional memory beyond the algorithms' usual working storage.
 
