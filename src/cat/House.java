@@ -18,7 +18,14 @@ public final class House {
         new Furniture(18,4,3,2,"CAR"),
         new Furniture(1,12,3,1,"COUNTER"), new Furniture(5,15,2,2,"TABLE"),
         new Furniture(9,12,3,2,"TUB"), new Furniture(14,16,1,1,"SINK"),
-        new Furniture(18,12,2,2,"CHAIR"), new Furniture(22,16,1,1,"BOX"));
+        new Furniture(18,12,2,2,"CHAIR"), new Furniture(22,16,1,1,"BOX"),
+        new Furniture(1,5,2,1,"TV"), new Furniture(4,5,1,1,"COFFEE_TABLE"),
+        new Furniture(6,2,1,1,"LAMP"), new Furniture(6,3,1,1,"PLANT"),
+        new Furniture(9,2,1,1,"NIGHTSTAND"), new Furniture(14,2,1,1,"PLANT"),
+        new Furniture(6,12,1,2,"FRIDGE"), new Furniture(1,15,2,2,"STOVE"),
+        new Furniture(14,12,1,2,"TOILET"), new Furniture(9,16,2,1,"TOWELS"),
+        new Furniture(21,12,2,2,"BOOKCASE"), new Furniture(17,12,1,1,"LAMP"),
+        new Furniture(20,15,1,1,"COFFEE_TABLE"), new Furniture(17,16,1,1,"PLANT"));
     public final List<Cell> hidingPlaces = List.of(new Cell(3,4), new Cell(6,6),
         new Cell(11,5), new Cell(13,6), new Cell(20,3), new Cell(21,5),
         new Cell(3,13), new Cell(5,14), new Cell(11,14), new Cell(13,16),

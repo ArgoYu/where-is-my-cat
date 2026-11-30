@@ -39,7 +39,7 @@ The JAR requires Java 21+. No Maven, Gradle, downloads, database, APIs, or netwo
 6. After discovery, **Find cheapest route** demonstrates Dijkstra navigation from the entrance to the now-known cat.
 7. **Hide somewhere new** changes the cat position and clears comparisons.
 
-Six furnished rooms surround a central hallway: living room, bedroom, garage, kitchen, bathroom, and reading room. The garage has a car, roller shutter, workbench, and toolbox. The graph uses four-way adjacency, impassable walls/furniture, and destination-entry costs: floor 1, carpet 2, clutter 3, wet floor 5. The entrance has zero initial cost. Question marks represent accessible inspection positions beside furniture, rather than blocked furniture cells.
+Six furnished rooms surround a central hallway: living room, bedroom, garage, kitchen, bathroom, and reading room. The garage has a car, roller shutter, workbench, and toolbox. Other rooms include sofa cushions, a TV, a tea table, a quilted bed, nightstand, kitchen appliances and place settings, a bathtub with a rubber duck, towels, bookshelves, lamps, and potted plants. Windows, curtains, framed pictures, and a hallway clock decorate the walls. All floor-standing furniture blocks its grid footprint; wall details stay on wall cells. Kitchen and bathroom tiles are normal-cost floor; the blue wet patch remains cost 5. The graph uses four-way adjacency, impassable walls/furniture, and destination-entry costs: floor 1, carpet 2, clutter 3, wet floor 5. The entrance has zero initial cost. Question marks represent accessible inspection positions beside furniture, rather than blocked furniture cells.
 
 ## Algorithms and data structures
 
@@ -58,7 +58,8 @@ Statistics include visited vertices, inspected hiding spots, final path moves, f
 - `src/cat/House.java`: immutable weighted grid, furniture, hiding positions.
 - `src/cat/Search.java`: manually implemented BFS, DFS, Dijkstra; immutable replay events.
 - `src/cat/MinHeap.java`: generic stable binary heap with lazy distance updates.
-- `src/cat/Game.java`: Swing controls, timer animation, Graphics2D pixel art, comparisons.
+- `src/cat/Game.java`: Swing controls, timer animation, map layers, comparisons.
+- `src/cat/RoomArt.java`: detailed pixel furniture, windows, curtains, wall art, and room decorations.
 - `test/cat/SearchTest.java`: independent Bellman-Ford oracle, all hiding spots, reachability, legal paths, weighted differences, heap ordering, repeatability, unreachable goals.
 - `test/cat/GameTest.java`: EDT integration for search controls, step, pause/resume, discovery, replay, navigation, scenario reset.
 
