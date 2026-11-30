@@ -261,6 +261,7 @@ public final class Game extends JPanel {
         }
     }
     public static void main(String[] args) throws Exception {
+        System.setProperty("apple.awt.application.name","Where Is My Cat?");
         if(args.length>0 && args[0].equals("--render")) {
             SwingUtilities.invokeAndWait(()->{try{
                 Game game=new Game();game.setSize(1260,850);layoutTree(game);
@@ -271,6 +272,7 @@ public final class Game extends JPanel {
             }catch(Exception e){throw new RuntimeException(e);}});return;
         }
         SwingUtilities.invokeLater(()->{JFrame frame=new JFrame("Where Is My Cat? · A Little Adventure");
+            AppIcon.install(frame);
             Game game=new Game();frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);frame.setContentPane(game);frame.setSize(1260,850);
             frame.addWindowListener(new WindowAdapter(){@Override public void windowClosing(WindowEvent e){game.disposeGame();}});
             frame.setMinimumSize(new Dimension(1080,780));frame.setLocationRelativeTo(null);frame.setVisible(true);});

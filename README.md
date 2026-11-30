@@ -78,7 +78,7 @@ GitHub Actions builds with Java 21, executes both suites, renders the UI headles
 
 ## Current scope
 
-This first playable version includes hand-drawn furniture, an animated owner, discovery hearts, live frontier snapshots, same-scenario comparison, and known-target navigation. A map editor and packaged native installers remain optional future work. The UI is in English for classroom demonstrations.
+This first playable version includes hand-drawn furniture, an animated owner, discovery hearts, live frontier snapshots, same-scenario comparison, and known-target navigation. A map editor and distributable native installers remain optional future work. A self-contained macOS app image is supported with `package-macos.sh`. The UI is in English for classroom demonstrations.
 
 ## Sound: Little Paws
 
@@ -98,3 +98,22 @@ java -cp build/classes cat.Soundtrack build/audio
 `SoundtrackTest` verifies waveform bounds, audible signal, 8-bit quantization, soft loop boundaries, deterministic synthesis and WAV metadata. UI integration tests cover sound triggers, separate toggles, volume, and cancellation on replay. Automated waveform tests verify the signals, not subjective sound quality or the user's speaker volume.
 
 AI assistance: OpenAI Codex assisted with project design, implementation, tests, pixel art, and original procedural music/sound synthesis. The student should review and understand the implementation and disclose AI assistance in submitted course materials as required by the CPS350 syllabus.
+
+## App icon and macOS app
+
+The Finder/Dock icon uses the same full-body cat drawing as the game, set on a warm cream rounded tile. `AppIcon` also applies it to the Swing window and supported desktop taskbars. The icon is drawn at native resolutions from 16 through 1024 pixels, including Retina variants.
+
+Build a self-contained macOS app with a JDK that includes `jpackage`:
+
+```sh
+./package-macos.sh
+```
+
+This creates `build/macos/Where Is My Cat.app` and `Where Is My Cat-macOS.zip`, including a minimal Java runtime. Double-click the app to launch; no separate Java installation is needed. Packaging runs in a temporary local directory to avoid synced-folder Finder metadata interfering with ad-hoc signing, and archives the verified bundle before copying it to the destination. Native builds are for the build machine's OS/architecture, with a local ad-hoc signature rather than Apple notarization.
+
+Regenerate the icon assets after changing the cat design:
+
+```sh
+./build.sh
+java -Djava.awt.headless=true -cp build/classes cat.AppIcon assets
+```
