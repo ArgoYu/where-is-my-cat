@@ -18,7 +18,7 @@ iconutil -c icns assets/cat.iconset -o build/cat.icns
 stage=$(mktemp -d /private/tmp/where-is-my-cat.XXXXXX)
 trap 'rm -rf "$stage"' 0 HUP INT TERM
 jpackage --type app-image --name 'Where Is My Cat' \
-    --app-version 1.0.0 --vendor ArgoYu \
+    --app-version 1.1.0 --vendor ArgoYu \
     --description 'A cozy pixel cat adventure in graph search' \
     --input build/package-input --main-jar where-is-my-cat.jar \
     --main-class cat.Game --icon build/cat.icns \

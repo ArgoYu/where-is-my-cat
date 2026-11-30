@@ -43,6 +43,24 @@ The JAR requires Java 21+. No Maven, Gradle, downloads, database, APIs, or netwo
 
 Six furnished rooms surround a central hallway: living room, bedroom, garage, kitchen, bathroom, and reading room. The garage has a car, roller shutter, workbench, and toolbox. Other rooms include sofa cushions, a TV, a tea table, a quilted bed, nightstand, kitchen appliances and place settings, a bathtub with a rubber duck, towels, bookshelves, lamps, and potted plants. Windows, curtains, framed pictures, and a hallway clock decorate the walls. All floor-standing furniture blocks its grid footprint; wall details stay on wall cells. Kitchen and bathroom tiles are normal-cost floor; the blue wet patch remains cost 5. The graph uses four-way adjacency, impassable walls/furniture, and destination-entry costs: floor 1, carpet 2, clutter 3, wet floor 5. The entrance has zero initial cost. Question marks represent accessible inspection positions beside furniture, rather than blocked furniture cells.
 
+## Classroom mode
+
+Choose a fixed demo in the scenario dropdown. The cat remains hidden, and changing the algorithm or replaying keeps the same scenario. **Hide somewhere new** returns to free play and clears comparisons.
+
+| Demo | What to show | Verified behavior |
+|---|---|---|
+| BFS layers | FIFO exploration by hop distance | Nearby target has a 4-edge shortest route |
+| DFS detour | LIFO follows the first branch deeply | DFS explores 204 vertices vs BFS 155; final route 31 vs 13 edges |
+| Cost versus steps | Short wet route vs longer dry detour | BFS 6 moves / cost 18; Dijkstra 8 moves / cost 16 |
+
+These numbers describe this fixed house and deterministic neighbor order, not general algorithm performance guarantees.
+
+Enable **Explain each action** and press **Next action** to advance a single real operation, not a whole vertex. The **Explain** tab highlights pseudocode and describes the action. **Frontier** shows queue front, stack top, or the actual binary heap tree and array. Dijkstra highlights changed heap positions during insert/sift-up and remove/sift-down; intermediate swaps may temporarily violate heap order. Up to 15 heap nodes are shown in the tree, with the full array in the text panel. Duplicate/stale heap entries are labeled and skipped. During regular play, **One step** still inspects one complete vertex.
+
+**Results** separates exploration, walking and final-path metrics and preserves completed comparisons. **About** explains graph modeling, algorithm guarantees, costs, and which structures are implemented here versus provided by Java collections. The main window fits the available desktop; the frontier tab scrolls on smaller screens.
+
+![Dijkstra binary heap and actual operation snapshots](teaching-preview.png)
+
 ## Algorithms and data structures
 
 | Algorithm | Frontier | Guarantee | Time |
@@ -53,18 +71,23 @@ Six furnished rooms surround a central hallway: living room, bedroom, garage, ki
 
 `HashMap` stores distances and predecessors. `HashSet` prevents repeated expansion. BFS/DFS mark vertices on insertion; Dijkstra settles on minimum-priority removal, relaxes distances, and discards stale heap entries. Ties are deterministic. Search mode never uses the hidden target to guide exploration: it only checks equality at inspection. The heap panel shows the actual heap array, **not a sorted list**; stale entries can remain until removed.
 
-Statistics include visited vertices, inspected hiding spots, final path moves, final path cost, and computation time. The final path is the entrance-to-cat predecessor path, not the owner's accumulated animation travel. Compute + trace time uses `System.nanoTime()` around search and trace generation; Swing delays, drawing, and the owner's inter-inspection travel are excluded. It is an instrumented teaching measurement, not a warmed-up algorithm benchmark. Memory includes retained frontier snapshots for replay, in addition to the algorithms' usual working storage.
+The always-visible progress line shows expanded vertices, inspected hiding spots, owner walking edges and accumulated entry cost. **Results** separates those animation travel metrics from the final entrance-to-cat predecessor path moves and cost. Navigation after discovery does not change the original search walking counters.
+
+**Pure compute** uses `System.nanoTime()` around the same search without frontier snapshots, event descriptions or animation records (`Search.solve`). **Trace build** separately measures the replay-producing search (`Search.run`). Neither includes Swing timers, drawing or owner walking. These are single-run JVM teaching measurements, not warmed-up microbenchmarks. The comparison table shows completed runs' trace-build milliseconds. Retained per-operation frontier snapshots use additional memory beyond the algorithms' usual working storage.
 
 ## Source map
 
 - `src/cat/House.java`: immutable weighted grid, furniture, hiding positions.
 - `src/cat/Search.java`: manually implemented BFS, DFS, Dijkstra; immutable replay events.
-- `src/cat/MinHeap.java`: generic stable binary heap with lazy distance updates.
+- `src/cat/MinHeap.java`: stable binary heap with lazy distance updates and optional real insertion/removal/sift mutation snapshots.
+- `src/cat/Scenario.java`: three fixed classroom targets and free play; all guarantees checked by tests.
+- `src/cat/LearningPanel.java`: pseudocode highlights, operation explanations, queue/stack/heap views, results and implementation notes.
 - `src/cat/Game.java`: Swing controls, timer animation, map layers, comparisons.
 - `src/cat/CatSprite.java`: full-body orange pixel cat with short ears, paws, a swishing tail, breathing, blinking, and occasional paw grooming. Animation begins after discovery and resets on replay.
 - `src/cat/RoomArt.java`: detailed pixel furniture, windows, curtains, wall art, and room decorations.
 - `test/cat/SearchTest.java`: independent Bellman-Ford oracle, all hiding spots, reachability, legal paths, weighted differences, heap ordering, repeatability, unreachable goals.
 - `test/cat/GameTest.java`: EDT integration for search controls, step, pause/resume, discovery, replay, navigation, scenario reset.
+- `test/cat/TeachingTest.java`: trace/pure equivalence, scenario guarantees, real sift events, per-action inspection semantics, all nine fixed-scenario/algorithm GUI runs.
 
 ## Verify
 
@@ -74,7 +97,7 @@ java -Djava.awt.headless=true -jar build/where-is-my-cat.jar --render build/prev
 java -Djava.awt.headless=true -jar build/where-is-my-cat.jar --render build/found.png found
 ```
 
-GitHub Actions builds with Java 21, executes both suites, renders the UI headlessly, and uploads the runnable JAR and preview. Local development was validated with JDK 24 targeting Java 21.
+GitHub Actions builds with Java 21, executes all four suites, renders the UI headlessly, and uploads the runnable JAR and preview. Local development was validated with JDK 24 targeting Java 21.
 
 ## Current scope
 

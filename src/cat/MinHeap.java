@@ -1,36 +1,38 @@
 package cat;
 
 import java.util.*;
+import java.util.function.Consumer;
 
-/** Stable binary min-heap; duplicate keys support lazy distance updates. */
+/** Stable binary min-heap; optional mutation snapshots power the teaching view. */
 public final class MinHeap<T> {
     public record Entry<T>(T value, int priority, long order) {}
-    private final ArrayList<Entry<T>> data = new ArrayList<>();
+    public record Change<T>(String operation,int first,int second,List<Entry<T>> entries) {}
+    private final ArrayList<Entry<T>> data=new ArrayList<>();
     private long sequence;
-    private boolean less(Entry<T> a, Entry<T> b) {
-        return a.priority < b.priority || a.priority == b.priority && a.order < b.order;
+    private Consumer<Change<T>> listener;
+    public void setListener(Consumer<Change<T>> listener){this.listener=listener;}
+    private void changed(String operation,int a,int b){if(listener!=null)listener.accept(new Change<>(operation,a,b,snapshot()));}
+    private boolean less(Entry<T> a,Entry<T> b){return a.priority<b.priority || a.priority==b.priority && a.order<b.order;}
+    public boolean isEmpty(){return data.isEmpty();}
+    public void add(T value,int priority){
+        data.add(new Entry<>(value,priority,sequence++));int i=data.size()-1;
+        changed("Insert ("+value+") with cost "+priority,i,-1);
+        while(i>0){int p=(i-1)/2;if(!less(data.get(i),data.get(p)))break;
+            Collections.swap(data,i,p);changed("Sift up: swap child "+i+" and parent "+p,i,p);i=p;}
     }
-    public boolean isEmpty() { return data.isEmpty(); }
-    public void add(T value, int priority) {
-        data.add(new Entry<>(value,priority,sequence++));
-        int i=data.size()-1;
-        while(i>0) { int p=(i-1)/2; if(!less(data.get(i),data.get(p))) break;
-            Collections.swap(data,i,p); i=p; }
-    }
-    public Entry<T> remove() {
-        if(isEmpty()) throw new NoSuchElementException();
-        Entry<T> top=data.get(0), last=data.remove(data.size()-1);
-        if(!isEmpty()) {
-            data.set(0,last); int i=0;
-            while(2*i+1<data.size()) {
-                int child=2*i+1;
-                if(child+1<data.size() && less(data.get(child+1),data.get(child))) child++;
-                if(!less(data.get(child),data.get(i))) break;
-                Collections.swap(data,i,child); i=child;
+    public Entry<T> remove(){
+        if(isEmpty())throw new NoSuchElementException();
+        Entry<T> top=data.get(0),last=data.remove(data.size()-1);
+        if(!isEmpty()){
+            data.set(0,last);changed("Remove minimum ("+top.value()+"); move last entry to root",0,-1);int i=0;
+            while(2*i+1<data.size()){
+                int child=2*i+1;if(child+1<data.size() && less(data.get(child+1),data.get(child)))child++;
+                if(!less(data.get(child),data.get(i)))break;
+                Collections.swap(data,i,child);changed("Sift down: swap parent "+i+" and child "+child,i,child);i=child;
             }
-        }
+        }else changed("Remove minimum ("+top.value()+"); heap is empty",-1,-1);
         return top;
     }
-    /** Actual heap array order, not sorted priority order. */
-    public List<Entry<T>> snapshot() { return List.copyOf(data); }
+    /** Array order, including intermediate states during sift operations. */
+    public List<Entry<T>> snapshot(){return List.copyOf(data);}
 }
