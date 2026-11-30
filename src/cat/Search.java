@@ -42,17 +42,17 @@ public final class Search {
                 if(settled.contains(current) || entry.priority()!=distance.get(current)){
                     // Carry skipped-entry events into the next expansion so the lesson does not hide work.
                     // Snapshots from this removal are attached below to the next real vertex.
-                    if(traced){skipped.addAll(events);skipped.add(event(Phase.SKIP,0,"Discard stale entry ("+current+"); a better route was already recorded.",algorithm,deque,heap));}
+                    if(traced){skipped.addAll(events);skipped.add(event(Phase.SKIP,0,"Skip the outdated record for ("+current+"); a better route is already saved.",algorithm,deque,heap));}
                     continue;
                 }
             }else current=algorithm==Algorithm.BFS?deque.removeFirst():deque.removeLast();
             if(traced && !skipped.isEmpty()){events.addAll(0,skipped);skipped.clear();}
             settled.add(current);
-            if(traced)events.add(event(Phase.REMOVE,0,"Remove ("+current+") from the "+switch(algorithm){case BFS->"front of the queue";case DFS->"top of the stack";case DIJKSTRA->"minimum-cost frontier";}+".",algorithm,deque,heap));
+            if(traced)events.add(event(Phase.REMOVE,0,"Remove ("+current+") from the "+switch(algorithm){case BFS->"front of the waiting line (queue)";case DFS->"newest end of the waiting list (stack)";case DIJKSTRA->"lowest-cost waiting list";}+".",algorithm,deque,heap));
             if(house.hidingPlaces.contains(current))inspected++;
             if(traced)events.add(event(Phase.INSPECT,1,"Inspect ("+current+")"+(house.hidingPlaces.contains(current)?" and check this hiding spot.":"; this is an ordinary floor cell."),algorithm,deque,heap));
             found=current.equals(target);
-            if(found){if(traced)events.add(event(Phase.FOUND,2,"Cat found! Stop and follow predecessor links back to the entrance.",algorithm,deque,heap));}
+            if(found){if(traced)events.add(event(Phase.FOUND,2,"Cat found! Stop and use the saved previous squares to show the route.",algorithm,deque,heap));}
             else{
                 var neighbors=house.neighbors(current);if(algorithm==Algorithm.DFS)Collections.reverse(neighbors);
                 for(Cell next:neighbors){
@@ -61,12 +61,12 @@ public final class Search {
                         if(!settled.contains(next) && candidate<distance.getOrDefault(next,Integer.MAX_VALUE)){
                             int previous=distance.getOrDefault(next,Integer.MAX_VALUE);
                             distance.put(next,candidate);parent.put(next,current);heapLine[0]=3;
-                            if(traced)events.add(event(Phase.RELAX,3,"Relax ("+next+"): "+(previous==Integer.MAX_VALUE?"infinity":previous)+" -> "+candidate+" = "+distance.get(current)+" + entry cost "+house.cost(next)+". Save its predecessor.",algorithm,deque,heap));
+                            if(traced)events.add(event(Phase.RELAX,3,"Update cost for ("+next+"): "+(previous==Integer.MAX_VALUE?"not reached yet":previous)+" -> "+candidate+" = "+distance.get(current)+" + entry cost "+house.cost(next)+". Remember the previous square.",algorithm,deque,heap));
                             heap.add(next,candidate);
                         }
                     }else if(discovered.add(next)){
                         distance.put(next,candidate);parent.put(next,current);deque.addLast(next);
-                        if(traced)events.add(event(Phase.ADD,3,(algorithm==Algorithm.BFS?"Enqueue":"Push")+" unseen neighbor ("+next+"). Mark discovered and save predecessor ("+current+").",algorithm,deque,heap));
+                        if(traced)events.add(event(Phase.ADD,3,(algorithm==Algorithm.BFS?"Add to the queue":"Add to the stack")+" a new nearby square ("+next+"). Remember that we reached it from ("+current+").",algorithm,deque,heap));
                     }
                 }
             }

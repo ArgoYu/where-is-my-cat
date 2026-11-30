@@ -32,10 +32,10 @@ public final class Game extends JPanel {
     private final JComboBox<Algorithm> algorithm=new JComboBox<>(Algorithm.values());
     private final JComboBox<Scenario> scenario=new JComboBox<>(Scenario.values());
     private final JLabel scenarioHint=new JLabel();
-    private final JCheckBox lessonMode=new JCheckBox("Explain each action",false);
-    private final JButton play=button("Start searching",true), step=button("One step",false),
+    private final JCheckBox lessonMode=new JCheckBox("Explain step by step",false);
+    private final JButton play=button("Start searching",true), step=button("Check one square",false),
         reset=button("Replay same cat",false), hide=button("Hide somewhere new",false),
-        navigate=button("Find cheapest route",false);
+        navigate=button("Show lowest-cost route",false);
     private final JLabel status=new JLabel("A quiet house. One missing friend."),
         stats=new JLabel(), theory=new JLabel();
     private final JTextArea frontier=new JTextArea(), history=new JTextArea();
@@ -73,7 +73,7 @@ public final class Game extends JPanel {
         actions.setMaximumSize(new Dimension(500,84));controls.add(actions);
         controls.add(label("Animation speed · slow to fast",MUTED,11));speed.setOpaque(false);speed.setMaximumSize(new Dimension(500,24));controls.add(speed);
         lessonMode.setOpaque(false);lessonMode.setForeground(GREEN);lessonMode.setFont(new Font("SansSerif",Font.BOLD,12));
-        lessonMode.setToolTipText("Pause on every real queue/stack/heap operation; Next action advances highlighted pseudocode.");controls.add(lessonMode);
+        lessonMode.setToolTipText("Pause on each small search action. Next step follows the highlighted instruction.");controls.add(lessonMode);
         navigate.setMaximumSize(new Dimension(500,32));controls.add(navigate);
         for(Component c:controls.getComponents())if(c instanceof JComponent jc)jc.setAlignmentX(LEFT_ALIGNMENT);
         side.add(controls,BorderLayout.NORTH);side.add(notebook,BorderLayout.CENTER);add(side,BorderLayout.EAST);
@@ -135,11 +135,11 @@ public final class Game extends JPanel {
         timer.stop(); audio.reset(); movement.clear(); navigating=false;navigationPath=List.of();
         if(newCat) { Cell previous=cat; do{cat=house.hidingPlaces.get(random.nextInt(house.hidingPlaces.size()));}while(cat.equals(previous));comparisons.clear(); }
         found=false;cursor=0;eventCursor=0;inspectedCount=0;walkedEdges=0;walkedCost=0;hearts=0;visited.clear();owner=house.entrance;result=null;pureResult=null;
-        play.setText("Start searching");play.setEnabled(true);step.setEnabled(true);step.setText(lessonMode.isSelected()?"Next action":"One step");navigate.setEnabled(false);
+        play.setText("Start searching");play.setEnabled(true);step.setEnabled(true);step.setText(lessonMode.isSelected()?"Next step":"Check one square");navigate.setEnabled(false);
         Scenario chosen=(Scenario)scenario.getSelectedItem();scenarioHint.setText("<html>"+chosen.explanation+"</html>");notebook.reset(selected());
-        frontier.setText("Waiting at the entrance.\nCoordinates are (x,y), zero based.");
+        frontier.setText("Start at the entrance.\nEach (x,y) pair names a square on the map.");
         status.setText("You are home. But where is your little cat?");
-        theory.setText("<html>"+switch(selected()) {case BFS->"Queue · O(V + E) · fewest edges";case DFS->"Stack · O(V + E) · deep exploration";case DIJKSTRA->"Binary heap · O((V + E) log V)";}+"</html>");
+        theory.setText("<html>"+switch(selected()) {case BFS->"BFS · nearby squares first · Queue";case DFS->"DFS · explore one branch · Stack";case DIJKSTRA->"Dijkstra · lowest total cost · Min-heap";}+"</html>");
         updateStats();updateHistory();map.repaint();
     }
     private void tick() {
@@ -179,7 +179,7 @@ public final class Game extends JPanel {
     }
     private void showEvent(Event event){
         notebook.showEvent(selected(),event);
-        String type=selected()==Algorithm.BFS?"QUEUE · front first":selected()==Algorithm.DFS?"STACK · top first":"HEAP ARRAY · (x,y) : cost";
+        String type=selected()==Algorithm.BFS?"WAITING LINE · Queue":selected()==Algorithm.DFS?"NEWEST FIRST · Stack":"WAITING SQUARES · (x,y) : total cost";
         frontier.setText(type+"\n"+String.join("  ",event.frontier()));frontier.setCaretPosition(0);
         status.setText(event.phase()==Phase.FOUND?"A familiar little meow!":"Inspecting ("+owner+") in the "+room(owner)+".");
     }
@@ -192,14 +192,14 @@ public final class Game extends JPanel {
     }
     private void updateStats(){
         stats.setFont(new Font("Monospaced",Font.PLAIN,12));stats.setForeground(INK);
-        stats.setText("<html><pre>Expanded vertices   "+visited.size()+"<br>Hiding spots        "+inspectedCount+" / "+house.hidingPlaces.size()
-            +"<br>Owner walk / cost   "+walkedEdges+" / "+walkedCost
-            +"<br>Final path moves    "+(found?result.path().size()-1:"—")+"<br>Final path cost     "+(found?result.cost():"—")
-            +"<br>Pure compute        "+(found?String.format(java.util.Locale.ROOT,"%.3f ms",pureResult.nanos()/1e6):"—")
-            +"<br>Trace build         "+(found?String.format(java.util.Locale.ROOT,"%.3f ms",result.nanos()/1e6):"—")+"</pre></html>");
+        stats.setText("<html><pre>Squares checked     "+visited.size()+"<br>Hiding spots checked "+inspectedCount+" / "+house.hidingPlaces.size()
+            +"<br>Walking steps/cost  "+walkedEdges+" / "+walkedCost
+            +"<br>Route steps         "+(found?result.path().size()-1:"—")+"<br>Route cost          "+(found?result.cost():"—")
+            +"<br>Search time         "+(found?String.format(java.util.Locale.ROOT,"%.3f ms",pureResult.nanos()/1e6):"—")
+            +"<br>Replay setup time   "+(found?String.format(java.util.Locale.ROOT,"%.3f ms",result.nanos()/1e6):"—")+"</pre></html>");
     }
     private void updateHistory() {
-        StringBuilder b=new StringBuilder("Algorithm  Visits Moves Cost  ms\n");
+        StringBuilder b=new StringBuilder("Search    Checks Steps Cost Replay ms\n");
         comparisons.forEach((a,r)->b.append(String.format(java.util.Locale.ROOT,"%-9s %4d %4d %4d %.2f%n",a,r.steps().size(),r.path().size()-1,r.cost(),r.nanos()/1e6)));
         history.setText(b.toString());
     }

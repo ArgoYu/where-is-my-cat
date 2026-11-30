@@ -18,19 +18,19 @@ public final class MinHeap<T> {
         data.add(new Entry<>(value,priority,sequence++));int i=data.size()-1;
         changed("Insert ("+value+") with cost "+priority,i,-1);
         while(i>0){int p=(i-1)/2;if(!less(data.get(i),data.get(p)))break;
-            Collections.swap(data,i,p);changed("Sift up: swap child "+i+" and parent "+p,i,p);i=p;}
+            Collections.swap(data,i,p);changed("Sift up: move a cheaper item up (positions "+i+" and "+p+")",i,p);i=p;}
     }
     public Entry<T> remove(){
         if(isEmpty())throw new NoSuchElementException();
         Entry<T> top=data.get(0),last=data.remove(data.size()-1);
         if(!isEmpty()){
-            data.set(0,last);changed("Remove minimum ("+top.value()+"); move last entry to root",0,-1);int i=0;
+            data.set(0,last);changed("Take cheapest square ("+top.value()+"); fill the top spot with the last item",0,-1);int i=0;
             while(2*i+1<data.size()){
                 int child=2*i+1;if(child+1<data.size() && less(data.get(child+1),data.get(child)))child++;
                 if(!less(data.get(child),data.get(i)))break;
-                Collections.swap(data,i,child);changed("Sift down: swap parent "+i+" and child "+child,i,child);i=child;
+                Collections.swap(data,i,child);changed("Sift down: move an item down (positions "+i+" and "+child+")",i,child);i=child;
             }
-        }else changed("Remove minimum ("+top.value()+"); heap is empty",-1,-1);
+        }else changed("Take cheapest square ("+top.value()+"); no squares are waiting",-1,-1);
         return top;
     }
     /** Array order, including intermediate states during sift operations. */

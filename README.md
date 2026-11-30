@@ -34,11 +34,11 @@ The JAR requires Java 21+. No Maven, Gradle, downloads, database, APIs, or netwo
 ## Play and present
 
 1. A cat is randomly hidden at one of 12 reachable inspection spots. Its position stays secret.
-2. Select BFS and press **Start searching**. Pause/resume, change speed, or use **One step** to inspect one vertex.
+2. Select BFS and press **Start searching**. Pause/resume, change speed, or use **Check one square** to inspect one vertex.
 3. The owner walks along legal grid edges between search expansions. Mint cells represent expanded vertices; walking through a cell does not itself inspect it.
 4. When the cat is found, the final predecessor path appears and a cluster of pixel hearts rises, drifts, and fades above the reunited pair. A gently pulsing heart stays with the cat until replay.
 5. Select DFS or Dijkstra, or press **Replay same cat**, to repeat without changing the target. Completed results remain in the comparison table.
-6. After discovery, **Find cheapest route** demonstrates Dijkstra navigation from the entrance to the now-known cat.
+6. After discovery, **Show lowest-cost route** demonstrates Dijkstra navigation from the entrance to the now-known cat.
 7. **Hide somewhere new** changes the cat position and clears comparisons.
 
 Six furnished rooms surround a central hallway: living room, bedroom, garage, kitchen, bathroom, and reading room. The garage has a car, roller shutter, workbench, and toolbox. Other rooms include sofa cushions, a TV, a tea table, a quilted bed, nightstand, kitchen appliances and place settings, a bathtub with a rubber duck, towels, bookshelves, lamps, and potted plants. Windows, curtains, framed pictures, and a hallway clock decorate the walls. All floor-standing furniture blocks its grid footprint; wall details stay on wall cells. Kitchen and bathroom tiles are normal-cost floor; the blue wet patch remains cost 5. The graph uses four-way adjacency, impassable walls/furniture, and destination-entry costs: floor 1, carpet 2, clutter 3, wet floor 5. The entrance has zero initial cost. Question marks represent accessible inspection positions beside furniture, rather than blocked furniture cells.
@@ -55,9 +55,9 @@ Choose a fixed demo in the scenario dropdown. The cat remains hidden, and changi
 
 These numbers describe this fixed house and deterministic neighbor order, not general algorithm performance guarantees.
 
-Enable **Explain each action** and press **Next action** to advance a single real operation, not a whole vertex. The **Explain** tab highlights pseudocode and describes the action. **Frontier** shows queue front, stack top, or the actual binary heap tree and array. Dijkstra highlights changed heap positions during insert/sift-up and remove/sift-down; intermediate swaps may temporarily violate heap order. Up to 15 heap nodes are shown in the tree, with the full array in the text panel. Duplicate/stale heap entries are labeled and skipped. During regular play, **One step** still inspects one complete vertex.
+Enable **Explain step by step** and press **Next step** to advance a single real operation, not a whole vertex. The **Step guide** tab highlights pseudocode and describes the action. **Up next** shows queue front, stack top, or the actual binary heap tree and array. Dijkstra highlights changed heap positions during insert/sift-up and remove/sift-down; intermediate swaps may temporarily violate heap order. Up to 15 heap nodes are shown in the tree, with the full array in the text panel. Duplicate/stale heap entries are labeled and skipped. During regular play, **Check one square** still inspects one complete vertex.
 
-**Results** separates exploration, walking and final-path metrics and preserves completed comparisons. **About** explains graph modeling, algorithm guarantees, costs, and which structures are implemented here versus provided by Java collections. The main window fits the available desktop; the frontier tab scrolls on smaller screens.
+**Results** separates exploration, walking and final-path metrics and preserves completed comparisons. **How it works** explains graph modeling, algorithm guarantees, costs, and which structures are implemented here versus provided by Java collections. The main window fits the available desktop; the frontier tab scrolls on smaller screens.
 
 ![Dijkstra binary heap and actual operation snapshots](teaching-preview.png)
 
@@ -73,7 +73,7 @@ Enable **Explain each action** and press **Next action** to advance a single rea
 
 The **Results** tab shows expanded vertices, inspected hiding spots, owner walking edges and accumulated entry cost, separately from the final entrance-to-cat predecessor path moves and cost. Navigation after discovery does not change the original search walking counters.
 
-**Pure compute** uses `System.nanoTime()` around the same search without frontier snapshots, event descriptions or animation records (`Search.solve`). **Trace build** separately measures the replay-producing search (`Search.run`). Neither includes Swing timers, drawing or owner walking. These are single-run JVM teaching measurements, not warmed-up microbenchmarks. The comparison table shows completed runs' trace-build milliseconds. Retained per-operation frontier snapshots use additional memory beyond the algorithms' usual working storage.
+**Search time** uses `System.nanoTime()` around the same search without frontier snapshots, event descriptions or animation records (`Search.solve`). **Replay setup time** separately measures the replay-producing search (`Search.run`). Neither includes Swing timers, drawing or owner walking. These are single-run JVM teaching measurements, not warmed-up microbenchmarks. The comparison table shows completed runs' trace-build milliseconds. Retained per-operation frontier snapshots use additional memory beyond the algorithms' usual working storage.
 
 ## Source map
 
@@ -101,7 +101,7 @@ GitHub Actions builds with Java 21, executes all four suites, renders the UI hea
 
 ## Current scope
 
-This first playable version includes hand-drawn furniture, an animated owner, discovery hearts, live frontier snapshots, same-scenario comparison, and known-target navigation. A map editor and distributable native installers remain optional future work. A self-contained macOS app image is supported with `package-macos.sh`. The UI is in English for classroom demonstrations.
+This first playable version includes hand-drawn furniture, an animated owner, discovery hearts, live frontier snapshots, same-scenario comparison, and known-target navigation. A map editor and distributable native installers remain optional future work. A self-contained macOS app image is supported with `package-macos.sh`. The UI uses plain English for classroom demonstrations: Step guide, Up next, Results, and How it works. Formal terms (queue, stack, binary heap, graph and complexity) remain in explanations and the course reference.
 
 ## Sound: Little Paws
 
